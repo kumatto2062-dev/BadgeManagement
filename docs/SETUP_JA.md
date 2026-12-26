@@ -31,6 +31,7 @@
 |---|---|---|
 | DISCORD_TOKEN | 対象サーバー用のBot Token | Secret |
 | DISCORD_GUILD_ID | BadgeManagement対象サーバーのID | Text |
+| EXCLUDED_DISCORD_IDS | 集計・取り込みから除外するDiscord ID（複数はカンマ区切り、任意） | Text |
 | ADMIN_UIDS | 手順1のFirebase管理者UID（複数はカンマ区切り） | Text |
 | FIREBASE_WEB_API_KEY | BadgeManagementのWeb APIキー（wrangler.toml設定済み） | Text |
 | ALLOWED_ORIGINS | https://kumatto2062-dev.github.io | Text |

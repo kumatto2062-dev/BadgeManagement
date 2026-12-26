@@ -34,3 +34,15 @@ test('サーバー間違い・重複ID・部分応答は保存を拒否',()=>{
  assert.throws(()=>analyze(existing,{...snap,members:undefined}),/不正/);
 });
 test('同時更新検知用の正規化',()=>{assert.equal(canonical({a:1,b:2}),canonical({b:2,a:1}));assert.notEqual(canonical(existing),canonical({...existing,old1:{...existing.old1,name:'変更'}}));});
+
+test('管理対象外IDは未登録にも退出にもならず、既存レコードを保護',()=>{
+ const excludedSnap={...snap,excludedIds:[a,c],members:[mk(a,'対象外'),mk(c,'対象外の新規'),mk(d,'管理対象')]};
+ const out=analyze(existing,excludedSnap);
+ assert.deepEqual(out.unmatched.map(r=>r.id),[d]);
+ assert.deepEqual(out.known.map(r=>r.key),['old4']);
+ const p=prepare(existing,excludedSnap,{[c]:'new',[d]:'new'},()=>'-new');
+ assert.deepEqual(p.result.old1,existing.old1);
+ assert.equal(Object.values(p.result).some(m=>m.discordId===c),false);
+ assert.equal(p.added,1);assert.equal(p.result['-new'].discordId,d);
+ assert.throws(()=>analyze(existing,{...snap,excludedIds:['wrong']}),/管理対象外/);
+});

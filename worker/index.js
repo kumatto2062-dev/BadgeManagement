@@ -3,6 +3,11 @@
 class AppError extends Error { constructor(message,status=400){super(message);this.status=status;} }
 const ids=s=>(s||'').split(',').map(s=>s.trim()).filter(Boolean);
 const validId=s=>typeof s==='string'&&/^\d{17,20}$/.test(s);
+function exclusions(env) {
+  const result=[...new Set(ids(env.EXCLUDED_DISCORD_IDS))];
+  if(result.some(id=>!validId(id)))throw new AppError('管理対象外IDの設定形式を確認してください',503);
+  return result;
+}
 const timedFetch=(url,opts={})=>fetch(url,{...opts,signal:AbortSignal.timeout(15000)});
 async function auth(request,env) {
   const token=/^Bearer (.+)$/.exec(request.headers.get('Authorization')||'')?.[1];
@@ -23,7 +28,7 @@ async function auth(request,env) {
 }
 export async function collect(env) {
   if(!validId(env.DISCORD_GUILD_ID)||!env.DISCORD_TOKEN)throw new AppError('WorkerのDiscord設定を確認してください',503);
-  const members=[],seen=new Set();let after='';
+  const members=[],seen=new Set(),excludedIds=exclusions(env),excluded=new Set(excludedIds);let after='',excludedCount=0;
   // 完全取得できなかった場合は部分結果を返さず処理を中止する。
   for(let n=0;n<25;n++){
     const url='https://discord.com/api/v10/guilds/'+env.DISCORD_GUILD_ID+'/members?limit=1000'+(after?'&after='+after:'');
@@ -37,11 +42,12 @@ export async function collect(env) {
       if(!validId(u?.id)||seen.has(u.id)||(after&&BigInt(u.id)<=BigInt(after)))throw new AppError('参加者一覧を完全に取得できませんでした。再取得してください',502);
       seen.add(u.id);
       if(u.bot)continue;
+      if(excluded.has(u.id)){excludedCount++;continue;}
       if(typeof u.username!=='string'||!u.username)throw new AppError('Discord参加者の名前が不正です',502);
       // rolesフィールドを読み取らない・返さない。
       members.push({id:u.id,username:u.username,displayName:m.nick||u.global_name||u.username});
     }
-    if(page.length<1000)return {guildId:env.DISCORD_GUILD_ID,members,fetchedAt:Date.now()};
+    if(page.length<1000)return {guildId:env.DISCORD_GUILD_ID,members,excludedIds,excludedCount,fetchedAt:Date.now()};
     after=page.reduce((a,m)=>BigInt(m.user.id)>BigInt(a)?m.user.id:a,'0');
   }
   throw new AppError('参加者一覧が取得上限を超えました。保存は行いません',503);
@@ -59,6 +65,6 @@ export default {async fetch(request,env){
     if(path==='/health')return respond({ready:true});
     if(!['/api/me','/api/members'].includes(path))throw new AppError('APIが見つかりません',404);
     const uid=await auth(request,env);
-    return respond(path==='/api/me'?{uid}:await collect(env));
+    return respond(path==='/api/me'?{uid,excludedIds:exclusions(env)}:await collect(env));
   }catch(e){return respond({error:e instanceof AppError?e.message:'取得できませんでした。時間をおいて再実行してください。'},e instanceof AppError?e.status:503);}
 }};

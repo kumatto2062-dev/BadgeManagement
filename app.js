@@ -2,10 +2,11 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-ap
 import{getDatabase,ref,push,set,update,remove,onValue,get,runTransaction}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,setPersistence,browserSessionPersistence}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import{config}from"./config.js";
-import{analyze,prepare,canonical,statuses as labels}from"./reconcile.js";
+import{analyze,prepare,canonical,exclusionSet,statuses as labels}from"./reconcile.js";
 const app=initializeApp(config.firebase),db=getDatabase(app),auth=getAuth(app);
 await setPersistence(auth,browserSessionPersistence);
 const $=id=>document.getElementById(id);
+let excludedIds=new Set();
 let month=localMonth(),memberMap={},badges={},stopMembers=null,stopBadges=null,ready=false,badgeReady=false,authorized=false,stage=null,busy=false,authGeneration=0;
 function localMonth(){const d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0");return `${y}-${m}`;}
 function monthText(v){const[y,m]=v.split("-");return `${y}年 ${Number(m)}月`;}
@@ -34,7 +35,7 @@ function refreshButtons(){
   $("reviewList").querySelectorAll("select").forEach(x=>x.disabled=busy);
 }
 function resetReview(){stage=null;$("review").hidden=true;$("reviewList").replaceChildren();$("reviewMessage").textContent="";refreshButtons();}
-function stop(){stopMembers?.();stopBadges?.();stopMembers=stopBadges=null;memberMap={};badges={};ready=false;badgeReady=false;resetReview();}
+function stop(){stopMembers?.();stopBadges?.();stopMembers=stopBadges=null;memberMap={};badges={};excludedIds=new Set();ready=false;badgeReady=false;resetReview();}
 function subscribeMonth(){
   stopBadges?.();badges={};badgeReady=false;render();
   const target=month;stopBadges=onValue(ref(db,`badges/${target}`),snap=>{if(month===target&&authorized){badges=snap.val()||{};badgeReady=true;render();}},e=>{badgeReady=false;refreshButtons();failed(e);});
@@ -50,7 +51,7 @@ function subscribe(){
 }
 function render(){
   $("monthLabel").textContent=$("inviteMonth").textContent=monthText(month);
-  const members=Object.entries(memberMap).map(([id,v])=>({...v,id})).sort((a,b)=>String(a.name).localeCompare(String(b.name),"ja"));
+  const members=Object.entries(memberMap).map(([id,v])=>({...v,id})).filter(m=>!excludedIds.has(m.discordId)).sort((a,b)=>String(a.name).localeCompare(String(b.name),"ja"));
   const q=$("searchInput").value.trim().toLowerCase(),filter=$("filter").value;
   const qualified=members.filter(m=>Number(badges[m.id])>=3),joined=members.filter(m=>m.discordStatus==="joined").length;
   const filtered=members.filter(m=>{
@@ -100,7 +101,7 @@ $("loginForm").onsubmit=async e=>{e.preventDefault();$("loginMessage").textConte
 onAuthStateChanged(auth,async u=>{
   const gen=++authGeneration;authorized=false;stop();$("workspace").hidden=true;$("loginPanel").hidden=false;$("logout").hidden=true;
   if(!u){state("ログイン待ち");return;}
-  try{await api("/api/me");if(gen!==authGeneration)return;authorized=true;$("loginPanel").hidden=true;$("workspace").hidden=false;$("logout").hidden=false;state("接続中…");subscribe();}
+  try{const me=await api("/api/me");if(gen!==authGeneration)return;excludedIds=exclusionSet(me.excludedIds);authorized=true;$("loginPanel").hidden=true;$("workspace").hidden=false;$("logout").hidden=false;state("接続中…");subscribe();}
   catch(e){if(gen!==authGeneration)return;$("loginMessage").textContent=e.message;state("認証エラー",true);await signOut(auth);}
 });
 $("logout").onclick=()=>run(()=>signOut(auth));
@@ -109,8 +110,9 @@ $("collect").onclick=()=>run(async()=>{
   const snap=await api("/api/members");
   if(!authorized||!ready)throw Error("名簿の読み込みが完了していません");
   const base=structuredClone(memberMap),diff=analyze(base,snap);
+  excludedIds=exclusionSet(snap.excludedIds);render();
   stage={snapshot:snap,base,baseline:canonical(base),diff,decisions:{}};
-  $("collectStatus").textContent=`取得完了：${snap.members.length}人 ／ ${new Date(snap.fetchedAt).toLocaleString("ja-JP")}`;
+  $("collectStatus").textContent=`取得完了：${snap.members.filter(m=>!excludedIds.has(m.id)).length}人${snap.excludedCount>0?`（管理対象外${snap.excludedCount}人を除外）`:""} ／ ${new Date(snap.fetchedAt).toLocaleString("ja-JP")}`;
   renderReview();
 });
 $("matchNames").onclick=()=>{

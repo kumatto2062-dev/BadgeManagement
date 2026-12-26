@@ -1,5 +1,9 @@
 // All reconciliation uses original Firebase push keys; monthly badges are never touched.
 export const ID = /^\d{17,20}$/;
+export function exclusionSet(ids=[]) {
+  if(!Array.isArray(ids)||ids.some(id=>typeof id!=='string'||!ID.test(id))) throw Error('管理対象外IDの設定形式が不正です');
+  return new Set(ids);
+}
 export const statuses = {not_invited:'未招待', invited:'招待済み', joined:'参加中', left:'退出済み'};
 export function canonical(v) {
   if (v === null || typeof v !== 'object') return JSON.stringify(v);
@@ -10,17 +14,19 @@ export function analyze(members, snapshot) {
   if (!snapshot || !ID.test(snapshot.guildId) || !Array.isArray(snapshot.members) ||
       !Number.isSafeInteger(snapshot.fetchedAt) || snapshot.fetchedAt<=0)
     throw Error('Discord取得結果が不正です');
-  const remote=new Map(), linked=new Map(), known=[], unlinked=[], unmatched=[];
+  const excluded=exclusionSet(snapshot.excludedIds),remote=new Map(), seenRemote=new Set(),linked=new Map(), known=[], unlinked=[], unmatched=[];
   for (const m of snapshot.members) {
-    if (!m || !ID.test(m.id) || remote.has(m.id) || typeof m.username!=='string' ||
+    if (!m || !ID.test(m.id) || seenRemote.has(m.id) || typeof m.username!=='string' ||
         typeof m.displayName!=='string' || !m.displayName.trim()) throw Error('Discord参加者データが不正です');
-    remote.set(m.id,m);
+    seenRemote.add(m.id);
+    if(!excluded.has(m.id))remote.set(m.id,m);
   }
   for (const [key,m] of Object.entries(members||{})) {
     if (!m || typeof m.name!=='string') throw Error('既存名簿に確認が必要なデータがあります');
     if (!m.discordId) {unlinked.push({...m,key}); continue;}
     if (!ID.test(m.discordId) || m.discordGuildId!==snapshot.guildId || linked.has(m.discordId))
       throw Error('既存のDiscord IDが重複しているか、別サーバーの情報です。保存せず確認してください');
+    if(excluded.has(m.discordId))continue; // 除外対象を退出扱いせず、既存レコードをそのまま保持。
     linked.set(m.discordId,key);
     const r=remote.get(m.discordId);
     const nextStatus=r?'joined':'left';

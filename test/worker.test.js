@@ -34,3 +34,13 @@ test('2ページ目が失敗したら部分結果を返さない',async t=>{
  let calls=0;t.mock.method(globalThis,'fetch',async()=>++calls===1?resp(page):new Response('rate limited',{status:429}));
  await assert.rejects(()=>collect(env),/回数制限/);
 });
+
+test('管理者にだけ除外IDを返し、参加者取得時は対象外を除く',async t=>{
+ const excluded='223456789012345678',other='323456789012345678';
+ const e={...env,EXCLUDED_DISCORD_IDS:excluded};
+ t.mock.method(globalThis,'fetch',async url=>url.includes('identitytoolkit')?resp({users:[{localId:'admin',validSince:'0'}]}):resp([{user:{id:excluded,username:'owner'}},{user:{id:other,username:'member'}}]));
+ const meta=await worker.fetch(req('/api/me'),e);assert.deepEqual(await meta.json(),{uid:'admin',excludedIds:[excluded]});
+ const r=await worker.fetch(req('/api/members'),e);const j=await r.json();
+ assert.equal(j.excludedCount,1);assert.deepEqual(j.excludedIds,[excluded]);assert.deepEqual(j.members.map(m=>m.id),[other]);
+ const denied=await worker.fetch(req('/api/me','GET',false),e);assert.equal(denied.status,401);assert.equal('excludedIds' in await denied.json(),false);
+});

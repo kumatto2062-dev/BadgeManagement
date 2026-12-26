@@ -1,8 +1,11 @@
-# BadgeManagement v0.1.0（参加状態の自動取得・検証版）
+# BadgeManagement v0.1.1（参加状態の自動取得・検証版）
 
 既存 BadgeManagement の main の index.html（blob 633421f79155ec8fc6c0972ded1ea4a779cf2930）をベースに改修しました。ServerManagementとは別のDiscordサーバー、別のFirebaseを使います。
 
-## 今回対応した内容
+## v0.1.1の追加
+- 管理対象外のDiscord ID（Worker環境変数 EXCLUDED_DISCORD_IDS）を人数・新規登録候補・既存の変更差分から除外。名簿や月別履歴は削除しない。
+
+## 対応した内容
 - 管理者ログイン（既存BadgeManagement Firebaseのメール・パスワード認証）
 - Discordから名前・ID・参加状態を取得（Botを除外）。ロールの取得・管理は行いません。
 - **差分プレビューのみ**ではFirebaseに書き込みません。確認して保存した場合のみ名簿を更新します。
