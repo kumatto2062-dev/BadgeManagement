@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {analyze,prepare,canonical} from '../reconcile.js';
+import {analyze,prepare,canonical,qualifiesBadge} from '../reconcile.js';
 const guild='123456789012345678',a='223456789012345678',b='323456789012345678',c='423456789012345678',d='523456789012345678';
 const mk=(id,name)=>({id,username:name,displayName:name});
 const existing={old1:{name:'IRIAM名A',discordStatus:'joined',discordId:a,discordGuildId:guild,discordName:'old',discordDisplayName:'old',note:'保持'},old2:{name:'招待前の人',discordStatus:'invited'},old3:{name:'退会していない記録',discordStatus:'joined'},old4:{name:'退出者',discordStatus:'joined',discordGuildId:guild,discordId:b}};
@@ -45,4 +45,10 @@ test('管理対象外IDは未登録にも退出にもならず、既存レコー
  assert.equal(Object.values(p.result).some(m=>m.discordId===c),false);
  assert.equal(p.added,1);assert.equal(p.result['-new'].discordId,d);
  assert.throws(()=>analyze(existing,{...snap,excludedIds:['wrong']}),/管理対象外/);
+});
+
+
+test("星2以上だけ集計し、星1・星なし・未入力は対象外",()=>{
+  for(const n of [2,3,4,5,"2"])assert.equal(qualifiesBadge(n),true);
+  for(const n of [0,1,undefined,null,"",6,-1,2.5])assert.equal(qualifiesBadge(n),false);
 });

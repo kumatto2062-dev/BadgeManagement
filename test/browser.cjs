@@ -2,7 +2,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),http=require('node:http'),path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const guild='123456789012345678',a='223456789012345678',b='323456789012345678',c='423456789012345678',d='523456789012345678',owner='623456789012345678';
-const mockDB={members:{a:{name:'登録名A',discordStatus:'joined',discordId:a,discordGuildId:guild,discordName:'old',discordDisplayName:'old'},b:{name:'既存名B',discordStatus:'invited'},c:{name:'未招待の方',discordStatus:'not_invited'},d:{name:'離脱の方',discordStatus:'joined',discordId:b,discordGuildId:guild,discordName:'left',discordDisplayName:'left'},owner:{name:'管理対象外の鯖主',discordStatus:'joined',discordId:owner,discordGuildId:guild,discordName:'owner',discordDisplayName:'owner'}},badges:{'2026-11':{a:5,b:3,c:1,d:2},'2026-12':{a:4,owner:5}}};
+const mockDB={members:{a:{name:'登録名A',discordStatus:'joined',discordId:a,discordGuildId:guild,discordName:'old',discordDisplayName:'old'},b:{name:'既存名B',discordStatus:'invited'},c:{name:'未招待の方',discordStatus:'not_invited'},d:{name:'離脱の方',discordStatus:'joined',discordId:b,discordGuildId:guild,discordName:'left',discordDisplayName:'left'},owner:{name:'管理対象外の鯖主',discordStatus:'joined',discordId:owner,discordGuildId:guild,discordName:'owner',discordDisplayName:'owner'}},badges:{'2026-11':{a:5,b:3,c:1,d:2},'2026-12':{a:4,b:2,c:1,owner:5}}};
 const remotes=[{id:a,username:'new',displayName:'変更名A'},{id:c,username:'B',displayName:'既存名B'},{id:d,username:'newbie',displayName:'新規参加者'}];
 const dbCode=`
 const state=window.__db=${JSON.stringify(mockDB)},subs=[];window.__writes=[];let seq=0;
@@ -40,6 +40,13 @@ const server=http.createServer((req,res)=>{
  await page.goto(origin);await page.locator('#email').fill('test@example.test');await page.locator('#password').fill('fake');await page.locator('#loginForm button').click();
  await page.locator('#collect').waitFor({state:'visible'});await page.waitForFunction(()=>!document.querySelector('#collect').disabled);
  assert.equal(await page.locator('#memberCount').textContent(),'4');assert.equal(await page.locator('#joinedCount').textContent(),'2');
+ assert.equal(await page.locator('#qualifiedCount').textContent(),'2');
+ assert.equal(await page.locator('#inviteCount').textContent(),'2');
+ assert.equal(await page.locator('#filter option[value="qualified"]').textContent(),'星2以上');
+ await page.locator('#filter').selectOption('qualified');
+ assert.equal(await page.locator('#memberList .member-row').count(),2);
+ assert.ok(await page.getByRole('button',{name:'既存名Bさんを星2に設定'}).isVisible());
+ await page.locator('#filter').selectOption('all');
  assert.equal(await page.getByText('管理対象外の鯖主',{exact:true}).count(),0);
  const initial=await page.evaluate(()=>structuredClone(window.__db));await page.locator('#collect').click();await page.locator('#review').waitFor({state:'visible'});
  assert.match(await page.locator('#collectStatus').textContent(),/管理対象外1人を除外/);assert.equal(await page.locator('#diffCount').textContent(),'2');assert.equal(await page.locator('#unmatchedCount').textContent(),'2');assert.equal(await page.locator('#unlinkedCount').textContent(),'2');

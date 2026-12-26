@@ -2,7 +2,7 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-ap
 import{getDatabase,ref,push,set,update,remove,onValue,get,runTransaction}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,setPersistence,browserSessionPersistence}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import{config}from"./config.js";
-import{analyze,prepare,canonical,exclusionSet,statuses as labels}from"./reconcile.js";
+import{analyze,prepare,canonical,exclusionSet,qualifiesBadge,statuses as labels}from"./reconcile.js";
 const app=initializeApp(config.firebase),db=getDatabase(app),auth=getAuth(app);
 await setPersistence(auth,browserSessionPersistence);
 const $=id=>document.getElementById(id);
@@ -53,17 +53,17 @@ function render(){
   $("monthLabel").textContent=$("inviteMonth").textContent=monthText(month);
   const members=Object.entries(memberMap).map(([id,v])=>({...v,id})).filter(m=>!excludedIds.has(m.discordId)).sort((a,b)=>String(a.name).localeCompare(String(b.name),"ja"));
   const q=$("searchInput").value.trim().toLowerCase(),filter=$("filter").value;
-  const qualified=members.filter(m=>Number(badges[m.id])>=3),joined=members.filter(m=>m.discordStatus==="joined").length;
+  const qualified=members.filter(m=>qualifiesBadge(badges[m.id])),joined=members.filter(m=>m.discordStatus==="joined").length;
   const filtered=members.filter(m=>{
     if(q&&![m.name,m.discordName,m.discordDisplayName,m.discordId].join(" ").toLowerCase().includes(q))return false;
-    return filter==="all"||filter==="unlinked"&&!m.discordId||filter==="qualified"&&Number(badges[m.id])>=3||filter==="missing"&&badges[m.id]===undefined||m.discordStatus===filter;
+    return filter==="all"||filter==="unlinked"&&!m.discordId||filter==="qualified"&&qualifiesBadge(badges[m.id])||filter==="missing"&&badges[m.id]===undefined||m.discordStatus===filter;
   });
   $("memberCount").textContent=members.length;$("qualifiedCount").textContent=qualified.length;$("joinedCount").textContent=joined;$("inviteCount").textContent=qualified.length;$("joinedSide").textContent=joined;$("leftSide").textContent=members.filter(m=>m.discordStatus==="left").length;
   $("memberList").innerHTML=filtered.length?filtered.map(m=>{
     const s=badges[m.id],st=Object.hasOwn(labels,m.discordStatus)?m.discordStatus:"not_invited";
     return `<div class="member-row"><div><div class="member-name">${esc(m.name)}</div><span class="status-chip status-${st}">${labels[st]}${m.discordId?" · 自動取得":" · 手動"}</span>${m.discordId?`<div class="discord-info">${esc(m.discordDisplayName)}（@${esc(m.discordName)}）<br>${esc(m.discordId)}</div>`:'<div class="discord-info">Discord ID未紐付け</div>'}<div class="discord-info">${s===undefined?"星数：未入力":'星数：★'+esc(s)}</div></div><div class="stars">${[1,2,3,4,5].map(n=>`<button class="star ${s===n?"active":""}" data-star="${n}" data-id="${esc(m.id)}" aria-label="${esc(m.name)}さんを星${n}に設定">★${n}</button>`).join("")}</div><div class="member-actions">${m.discordId?'':`<select data-status data-id="${esc(m.id)}">${Object.entries(labels).map(([v,l])=>`<option value="${v}" ${v===st?"selected":""}>${l}</option>`).join("")}</select><button class="delete" data-delete="${esc(m.id)}" data-name="${esc(m.name)}" aria-label="削除">♲</button>`}<button class="secondary" data-rename="${esc(m.id)}">名前編集</button>${m.discordId?`<button class="secondary" data-unlink="${esc(m.id)}">紐付け解除</button>`:""}</div></div>`;
   }).join(""):`<div class="empty">${members.length?"該当する名前がありません":"登録メンバーはいません"}</div>`;
-  $("inviteList").innerHTML=qualified.length?qualified.map(m=>`<div class="invite-person"><div><strong>${esc(m.name)}</strong><small>${esc(labels[m.discordStatus]||"未招待")}</small></div><b>★ ${esc(badges[m.id])}</b></div>`).join(""):'<div class="invite-empty">星3以上の方はまだいません</div>';
+  $("inviteList").innerHTML=qualified.length?qualified.map(m=>`<div class="invite-person"><div><strong>${esc(m.name)}</strong><small>${esc(labels[m.discordStatus]||"未招待")}</small></div><b>★ ${esc(badges[m.id])}</b></div>`).join(""):'<div class="invite-empty">星2以上の方はまだいません</div>';
   refreshButtons();
 }
 function node(tag,t,cls){const el=document.createElement(tag);if(t!==undefined)el.textContent=t;if(cls)el.className=cls;return el;}

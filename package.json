@@ -1,1 +1,1 @@
-{"name":"badgemanagement","version":"0.1.1","private":true,"type":"module","scripts":{"test":"node --test test/*.test.js","check":"node --check app.js && node --check reconcile.js && node --check worker/index.js"}}
+{"name":"badgemanagement","version":"0.1.2","private":true,"type":"module","scripts":{"test":"node --test test/*.test.js","check":"node --check app.js && node --check reconcile.js && node --check worker/index.js"}}

@@ -4,6 +4,11 @@ export function exclusionSet(ids=[]) {
   if(!Array.isArray(ids)||ids.some(id=>typeof id!=='string'||!ID.test(id))) throw Error('管理対象外IDの設定形式が不正です');
   return new Set(ids);
 }
+// 星数未入力は達成にも退去判定にも含めない。判定基準を一元化。
+export function qualifiesBadge(value){
+  const n=Number(value);
+  return Number.isInteger(n)&&n>=2&&n<=5;
+}
 export const statuses = {not_invited:'未招待', invited:'招待済み', joined:'参加中', left:'退出済み'};
 export function canonical(v) {
   if (v === null || typeof v !== 'object') return JSON.stringify(v);
