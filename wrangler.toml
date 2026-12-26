@@ -1,0 +1,8 @@
+name = "badgemanagement"
+main = "worker/index.js"
+compatibility_date = "2026-10-01"
+keep_vars = true
+[vars]
+FIREBASE_WEB_API_KEY = "AIzaSyCTQKXadYr21GGdxwW-GB0dl-4hRyelJ0U"
+ALLOWED_ORIGINS = "https://kumatto2062-dev.github.io"
+# ADMIN_UIDS, DISCORD_GUILD_ID, DISCORD_TOKEN はCloudflareで設定。

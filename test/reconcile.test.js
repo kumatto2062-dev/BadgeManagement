@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {analyze,prepare,canonical} from '../reconcile.js';
+const guild='123456789012345678',a='223456789012345678',b='323456789012345678',c='423456789012345678',d='523456789012345678';
+const mk=(id,name)=>({id,username:name,displayName:name});
+const existing={old1:{name:'IRIAM名A',discordStatus:'joined',discordId:a,discordGuildId:guild,discordName:'old',discordDisplayName:'old',note:'保持'},old2:{name:'招待前の人',discordStatus:'invited'},old3:{name:'退会していない記録',discordStatus:'joined'},old4:{name:'退出者',discordStatus:'joined',discordGuildId:guild,discordId:b}};
+const snap={guildId:guild,fetchedAt:Date.now(),members:[mk(a,'新しい表示名'),mk(c,'招待前の人'),mk(d,'新規')]};
+test('差分・未紐付けを区別し、未紐付け既存を退出扱いしない',()=>{
+ const x=analyze(existing,snap);
+ assert.deepEqual(x.known.map(r=>[r.key,r.after]),[['old1','joined'],['old4','left']]);
+ assert.deepEqual(x.unmatched.map(r=>r.id),[c,d]);
+ assert.deepEqual(x.unlinked.map(r=>r.key),['old2','old3']);
+});
+test('既存ID、名前、追加のフィールド、既存月別履歴を保持。確認した行だけ新規追加',()=>{
+ const before=structuredClone({members:existing,badges:{'2026-11':{old1:5,old2:3,old4:2},'2026-12':{old3:4}}});
+ const out=prepare(before.members,snap,{[c]:'old2',[d]:'new'},()=>'-new');
+ assert.equal(out.result.old1.name,'IRIAM名A');assert.equal(out.result.old1.note,'保持');
+ assert.equal(out.result.old4.discordStatus,'left');assert.equal(out.result.old3.discordStatus,'joined');
+ assert.equal(out.result.old2.discordId,c);assert.equal(out.result.old2.name,'招待前の人');
+ assert.equal(out.result['-new'].discordId,d);
+ assert.equal(out.updated,2);assert.equal(out.linked,1);assert.equal(out.added,1);
+ assert.deepEqual(before.members,existing);assert.deepEqual(before.badges,{'2026-11':{old1:5,old2:3,old4:2},'2026-12':{old3:4}});
+ assert.equal(analyze(out.result,snap).known.length,0);assert.equal(analyze(out.result,snap).unmatched.length,0);
+});
+test('名前一致でも無断で紐付けず未選択なら保留、重複紐付け拒否',()=>{
+ const p=prepare(existing,snap,{},()=>'-new');assert.equal(p.deferred,2);assert.deepEqual(p.result.old2,existing.old2);
+ assert.throws(()=>prepare(existing,snap,{[c]:'old2',[d]:'old2'},()=>'-new'),/複数人/);
+ assert.throws(()=>prepare(existing,snap,{[c]:'old1'},()=>'-new'),/複数人/);
+});
+test('サーバー間違い・重複ID・部分応答は保存を拒否',()=>{
+ assert.throws(()=>analyze(existing,{...snap,guildId:b}),/別サーバー/);
+ assert.throws(()=>analyze({...existing,dup:{...existing.old1}},snap),/重複/);
+ assert.throws(()=>analyze(existing,{...snap,members:[mk(a,'x'),mk(a,'y')]}),/不正/);
+ assert.throws(()=>analyze(existing,{...snap,members:undefined}),/不正/);
+});
+test('同時更新検知用の正規化',()=>{assert.equal(canonical({a:1,b:2}),canonical({b:2,a:1}));assert.notEqual(canonical(existing),canonical({...existing,old1:{...existing.old1,name:'変更'}}));});
