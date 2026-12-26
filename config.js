@@ -10,5 +10,5 @@ export const config={
     appId:"1:920818331138:web:9d0c905fac02981135011b"
   },
   // BadgeManagement専用Worker URL（ServerManagementのURLは指定しない）
-  apiBase:""
+  apiBase:"https://badgemanagement.kumatto-2062.workers.dev"
 };
