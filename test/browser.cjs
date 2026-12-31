@@ -36,7 +36,7 @@ const server=http.createServer((req,res)=>{
    if(url.startsWith('https://www.gstatic.com/firebasejs/'))return route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:url.endsWith('firebase-database.js')?dbCode:url.endsWith('firebase-auth.js')?authCode:'export const initializeApp=()=>({});'});
    return route.abort();
  });
- const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+ const page=await ctx.newPage(),errors=[];let cancelArchive=false;page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>cancelArchive&&d.message().includes('通常の名簿から除外')?d.dismiss():d.accept());
  await page.goto(origin);await page.locator('#email').fill('test@example.test');await page.locator('#password').fill('fake');await page.locator('#loginForm button').click();
  await page.locator('#collect').waitFor({state:'visible'});await page.waitForFunction(()=>!document.querySelector('#collect').disabled);
  assert.equal(await page.locator('#memberCount').textContent(),'4');assert.equal(await page.locator('#joinedCount').textContent(),'2');
@@ -76,6 +76,46 @@ const server=http.createServer((req,res)=>{
  await page.locator('select[data-remote="'+c+'"]').selectOption('b');await page.evaluate(()=>window.__race=true);
  await page.locator('#apply').click();await page.waitForFunction(()=>document.querySelector('#collectStatus').textContent.includes('別の端末'));
  assert.equal(await page.evaluate(()=>window.__db.members.b.name),'他端末で更新');assert.equal(await page.evaluate(()=>window.__db.members.b.discordId),undefined);
+ // Review-only candidate list distinguishes confirmed none, checked ★1, and unknown.
+ await page.evaluate(()=>window.__race=false);await page.locator('#cancel').click();
+ await page.locator('#memberList button[data-star="1"][data-id="a"]').click();
+ await page.waitForFunction(()=>document.querySelector('#kickCount').textContent==='1');
+ assert.match(await page.locator('#kickList').innerText(),/登録名A/);
+ assert.equal(await page.locator('#memberList .kick-row').count(),1);
+ const newId=await page.evaluate(()=>Object.keys(window.__db.members).find(k=>k.startsWith('-new')));
+ await page.locator('#memberList button[data-star="0"][data-id="'+newId+'"]').click();
+ await page.waitForFunction(()=>document.querySelector('#kickCount').textContent==='2');
+ assert.match(await page.locator('#kickList').innerText(),/新規参加者/);assert.equal(await page.evaluate(k=>window.__db.badges['2026-12'][k],newId),0);
+ await page.locator('#jumpKick').click();assert.equal(await page.locator('#memberList .member-row').count(),2);
+ await page.locator('#memberList button[data-star="0"][data-id="'+newId+'"]').click();
+ await page.waitForFunction(()=>document.querySelector('#kickCount').textContent==='1');
+ await page.locator('#jumpMissing').click();assert.match(await page.locator('#memberList').innerText(),/新規参加者/);
+ await page.locator('#filter').selectOption('all');
+ await page.locator('#nextMonth').click();await page.waitForFunction(()=>document.querySelector('#kickMonth').textContent.includes('1月'));assert.equal(await page.locator('#kickCount').textContent(),'0');
+ await page.locator('#prevMonth').click();await page.waitForFunction(()=>document.querySelector('#kickCount').textContent==='1');
+ // Simulate a second manual kick then refresh/save actual membership status, not badge history.
+ const remoteA=remotes.shift();
+ await page.locator('#collect').click();await page.locator('#review').waitFor({state:'visible'});await page.locator('#apply').click();await page.locator('#review').waitFor({state:'hidden'});
+ await page.locator('#archivePanel summary').click();assert.equal(await page.locator('#archiveCount').textContent(),'2');
+ await page.locator('#selectArchive').click();assert.match(await page.locator('#archiveSelected').innerText(),/2名/);
+ const beforeArchive=await page.evaluate(()=>structuredClone(window.__db));
+ cancelArchive=true;await page.locator('#archiveSelected').click();await page.waitForFunction(()=>document.querySelector('#archiveMessage').textContent.includes('キャンセル'));cancelArchive=false;
+ assert.deepEqual(await page.evaluate(()=>window.__db),beforeArchive);
+ remotes.unshift(remoteA);await page.locator('#archiveSelected').click();await page.waitForFunction(()=>document.querySelector('#archiveMessage').textContent.includes('参加状況が変わった'));
+ assert.deepEqual(await page.evaluate(()=>window.__db),beforeArchive);remotes.shift();
+ await page.locator('#archiveSelected').click();await page.waitForFunction(()=>document.querySelector('#archiveMessage').textContent.includes('2名を整理'));
+ const archived=await page.evaluate(()=>structuredClone(window.__db));
+ assert.deepEqual(archived.badges,beforeArchive.badges);assert.ok(archived.members.a.archivedAt&&archived.members.d.archivedAt);
+ assert.equal(await page.locator('#memberList').getByText('登録名A',{exact:true}).count(),0);
+ await page.locator('#showArchived').click();assert.equal(await page.locator('#memberList .member-row').count(),2);
+ assert.match(await page.locator('#memberList').innerText(),/登録名A/);assert.match(await page.locator('#memberList').innerText(),/星数：★1/);
+ await page.locator('#prevMonth').click();await page.waitForFunction(()=>document.querySelector('#memberList').textContent.includes('星数：★5'));
+ await page.locator('#nextMonth').click();
+ // Rejoin: same Firebase id, same badge history, no duplicate.
+ remotes.unshift(remoteA);await page.locator('#collect').click();await page.locator('#review').waitFor({state:'visible'});assert.match(await page.locator('#reviewList').innerText(),/再参加 → 名簿に復帰/);
+ await page.locator('#apply').click();await page.locator('#review').waitFor({state:'hidden'});
+ assert.equal(await page.evaluate(()=>window.__db.members.a.archivedAt),undefined);
+ assert.deepEqual(await page.evaluate(()=>window.__db.badges),beforeArchive.badges);
  assert.deepEqual(errors,[]);console.log('Browser: login, preview no write, matching, apply, repeat, badge entry, mobile widths passed.');
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exit(1);});
