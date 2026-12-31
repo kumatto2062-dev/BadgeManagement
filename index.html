@@ -3,84 +3,172 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#6c5ce7">
-<title>星バッジ メンバー管理 v0.1.3</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='17' fill='%236c5ce7'/%3E%3Cpath d='m32 10 6.5 13.2L53 25.3 42.5 35.5 45 50 32 43.2 19 50l2.5-14.5L11 25.3l14.5-2.1z' fill='%23ffd166'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#c34d12">
+<title>星バッジ メンバー管理 v0.1.4</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='17' fill='%23c34d12'/%3E%3Cpath d='m32 10 6.5 13.2L53 25.3 42.5 35.5 45 50 32 43.2 19 50l2.5-14.5L11 25.3l14.5-2.1z' fill='%23ffd166'/%3E%3C/svg%3E">
 <style>
-:root{--purple:#6c5ce7;--ink:#25213a;--line:#e5e2ef;--muted:#79738f}*{box-sizing:border-box}body{margin:0;background:#f7f8fc;color:var(--ink);font-family:"Yu Gothic UI","Hiragino Kaku Gothic ProN",sans-serif}.header{background:#fff;border-bottom:1px solid #e8e6f0}.header-inner{max-width:1100px;margin:auto;padding:16px 20px;display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:15px;background:var(--purple);color:#fff;display:grid;place-items:center;font-size:24px;box-shadow:0 8px 24px #6c5ce744}.header h1{font-size:20px;margin:0}.header p{font-size:14px;color:var(--muted);margin:2px 0 0}.sync{margin-left:auto;font-size:13px;font-weight:700;color:#777083}.sync.online{color:#16865e}.sync.error{color:#c33}.container{max-width:1100px;margin:auto;padding:30px 20px}.month-row{display:grid;grid-template-columns:1fr auto;gap:12px;margin-bottom:20px}.month-picker{background:#fff;border:1px solid var(--line);border-radius:18px;display:flex;align-items:center;justify-content:space-between;padding:8px;box-shadow:0 4px 15px #362e5a0c}.month-picker button{border:0;background:transparent;width:44px;height:44px;border-radius:12px;color:#655c79;font-size:30px;cursor:pointer}.month-picker button:hover{background:#f1eeff}.secondary{border:1px solid #ded9ec;background:#fff;border-radius:16px;padding:0 22px;color:#5e5676;font-weight:700;cursor:pointer}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}.summary article{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 20px;display:flex;align-items:center;gap:14px}.summary-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:22px;font-weight:900}.purple{background:#eeeaff;color:var(--purple)}.gold{background:#fff4ce;color:#b67800}.green{background:#dcf8ec;color:#16865e}.summary small{display:block;color:#7d778e;font-weight:700}.summary strong{display:block;font-size:23px;margin-top:2px}.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,.8fr);gap:20px;align-items:start}.member-card{background:#fff;border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:0 14px 40px #362e5a0f}.member-head{padding:22px;border-bottom:1px solid #eeeaf5}.member-head h2,.invite-head h2{margin:0;font-size:20px}.member-head p{margin:5px 0 16px;color:var(--muted);font-size:14px}.member-head form{display:flex;gap:8px}.member-head input{min-width:0;width:100%;border:1px solid #dcd7e9;background:#fbfaff;border-radius:14px;padding:13px 15px;font-size:16px;outline:none}.member-head input:focus{border-color:#7766ea;box-shadow:0 0 0 4px #7766ea16}.member-head form button{border:0;border-radius:14px;background:var(--purple);color:#fff;padding:0 22px;font-weight:800;white-space:nowrap;cursor:pointer}.search{margin-top:12px!important;background:#f8f7fb!important}.member-row{display:grid;grid-template-columns:minmax(130px,1fr) auto auto;gap:12px;align-items:center;padding:16px 22px;border-bottom:1px solid #f0edf5}.member-name{font-weight:800;overflow:hidden;text-overflow:ellipsis}.status-chip{display:block;width:max-content;margin-top:5px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700}.status-not_invited{background:#f0eef4;color:#777083}.status-invited{background:#e9e5ff;color:#5f50c3}.status-joined{background:#dff8ee;color:#167b59}.status-left{background:#ffebec;color:#bd3d50}.stars{display:grid;grid-template-columns:repeat(5,minmax(42px,1fr));gap:5px}.star{border:1px solid #ddd8e9;background:#fff;color:#8b8499;border-radius:12px;padding:10px 7px;font-weight:800;cursor:pointer;white-space:nowrap}.star.active{border-color:#f0bd39;background:#ffd166;color:#3f3107}.member-actions{display:flex;gap:7px;align-items:center}.member-actions select{border:1px solid #ddd8e9;border-radius:12px;background:#fff;padding:10px;font-size:15px;font-weight:700}.delete{border:0;background:transparent;color:#aaa4b6;font-size:20px;cursor:pointer}.empty{text-align:center;padding:45px 20px;color:#89839b}.invite-card{background:#262039;color:#fff;border-radius:26px;padding:22px;box-shadow:0 18px 48px #2620392e;position:sticky;top:20px}.invite-head{display:flex;justify-content:space-between}.invite-head small{color:#bdb5d4;font-weight:700}.invite-head b{background:#ffd166;color:#392f10;border-radius:99px;padding:7px 12px;height:max-content}.invite-list{display:grid;gap:8px;margin-top:18px}.invite-person{background:#ffffff14;border-radius:16px;padding:13px 15px;display:flex;justify-content:space-between;align-items:center}.invite-person strong{display:block}.invite-person small{color:#c8c1d9}.invite-person b{background:#ffd166;color:#3e3210;border-radius:12px;padding:7px 10px}.invite-empty{border:1px solid #ffffff18;background:#ffffff0d;border-radius:16px;padding:24px;text-align:center;color:#bbb4cc}.status-summary{border-top:1px solid #ffffff18;margin-top:20px;padding-top:12px;color:#c8c1d9;font-size:14px}.status-summary>p{font-weight:700}.status-summary>div{display:flex;justify-content:space-between}.toast{position:fixed;left:50%;top:20px;transform:translate(-50%,-120px);opacity:0;background:#25213a;color:#fff;padding:12px 18px;border-radius:13px;box-shadow:0 12px 35px #0003;transition:.25s;z-index:10}.toast.show{transform:translate(-50%,0);opacity:1}.toast.error{background:#b9364b}@media(max-width:1080px){.layout{grid-template-columns:1fr}.invite-card{position:static}.member-row{grid-template-columns:1fr}.summary article{padding:12px}.summary-icon{width:40px;height:40px}.member-actions select{flex:1}.month-row{grid-template-columns:1fr}.secondary{padding:13px}}@media(max-width:480px){.container{padding:20px 12px}.summary{gap:7px}.summary article{justify-content:center;text-align:center}.summary-icon{display:none}.summary strong{font-size:20px}.member-head,.member-row{padding:16px}.star{padding:9px 3px;font-size:13px}.stars{width:100%;gap:4px;grid-template-columns:repeat(5,minmax(0,1fr))}.header-inner{padding:13px}.sync{font-size:11px}}
+:root{--brand:#c34d12;--brand-dark:#a43d0c;--cream:#fff6eb;--surface:#fffdf9;--ink:#38271b;--muted:#7b5b43;--line:#ecd8c4;--gold:#ffd45c;--red:#a53b45;--green:#28724a;--blue:#314f62}
+*{box-sizing:border-box}
+[hidden]{display:none!important} body{margin:0;background:var(--cream);color:var(--ink);font-family:"Yu Gothic UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;font-size:15px;line-height:1.5}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #829db0;outline-offset:2px}
+.header{background:#fffdf9;border-bottom:1px solid var(--line)}.header-inner{max-width:1250px;margin:auto;padding:16px 24px;display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;display:grid;place-items:center;flex:none;background:var(--brand);color:white;border-radius:13px;font-size:25px;font-weight:bold}
+.header h1{font-size:21px;line-height:1.25;margin:0}.header p{font-size:12px;margin:3px 0 0;color:var(--muted)}
+.sync{margin-left:auto;color:var(--muted);font-size:13px;font-weight:700}.sync.online{color:var(--green)}.sync.error{color:var(--red)}
+.container{max-width:1250px;margin:auto;padding:22px 24px 40px}
+.panel,.member-card,.side-panel{border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 3px 12px #5f341008;min-width:0}
+.panel{padding:22px;margin-bottom:18px}.panel h2{margin:0;font-size:21px}.panel p,.member-head p,.side-panel p{font-size:13px;line-height:1.65;color:var(--muted);margin:7px 0 12px}
+.primary,.secondary{border:1px solid var(--line);border-radius:9px;padding:9px 14px;background:white;color:var(--ink);font-weight:700;font-size:14px;white-space:normal}
+.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.secondary:hover:not(:disabled){background:#fff0df}.primary:hover:not(:disabled){background:var(--brand-dark)}
+.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+input:not([type="checkbox"]),select{border:1px solid #e6cdb5;background:#fff;border-radius:10px;padding:10px 12px;color:var(--ink);min-width:0;max-width:100%}
+.loginform{display:grid;gap:12px;max-width:450px}.loginform label{display:grid;gap:4px}
+.month-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.month-picker{display:flex;align-items:center;justify-content:space-between;gap:20px;min-width:260px;border:1px solid var(--line);padding:7px;border-radius:12px;background:#fff}
+.month-picker strong{font-size:21px}.month-picker button{border:1px solid var(--line);border-radius:8px;width:40px;height:39px;background:#fff7ed;color:var(--brand-dark);font-size:26px;line-height:1}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(190px,1.4fr);gap:10px;margin-bottom:15px}
+.metric{border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 15px;min-width:0}
+.metric small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.metric strong{font-variant-numeric:tabular-nums;font-size:28px;line-height:1.3;display:block;margin-top:3px}
+.metric em{font-size:13px;font-style:normal;font-weight:650;color:var(--muted);margin-left:4px}
+.gold-metric{background:#fff9e6;border-color:#ebd08a}.gold-metric strong{color:#895600}
+.warn-metric{background:#fff4f4;border-color:#efc8c9}.warn-metric strong{color:var(--red)}
+.progress-metric progress{display:block;width:100%;height:8px;margin-top:5px;accent-color:var(--brand)}
+.task-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 17px}
+.task-nav button{border:1px solid var(--line);background:#fffdf9;color:var(--ink);border-radius:12px;display:flex;align-items:center;text-align:left;gap:11px;padding:12px 14px;min-width:0}
+.task-nav .step{min-width:33px;height:33px;display:grid;place-items:center;background:#f9eadc;color:#956742;border-radius:9px;font-size:12px;font-weight:800}
+.task-nav b,.task-nav small{display:block}.task-nav b{font-size:15px}.task-nav small{font-size:11px;color:var(--muted)}
+.task-nav button[aria-pressed=true]{background:#fff0df;border:2px solid var(--brand);padding:11px 13px;color:var(--brand-dark)}
+.task-nav button[aria-pressed=true] .step{background:var(--brand);color:white}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:16px;align-items:start}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.section-head h2{margin:0;font-size:21px}.section-head .eyebrow{margin:0 0 2px;font-size:11px;font-weight:900;letter-spacing:.08em;color:var(--brand)}
+.tag{background:#e2f1e5;color:#286647;border-radius:30px;padding:4px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.member-card{overflow:hidden}.member-head{padding:18px;border-bottom:1px solid var(--line)}.manual-add{margin:8px 0;color:var(--brand-dark);font-weight:700;font-size:13px}
+.manual-add summary{cursor:pointer}.manual-add form{display:flex;gap:8px;margin-top:8px}.manual-add input{flex:1}.manual-add button{background:var(--brand);color:white;border:0;border-radius:9px;padding:8px 13px;font-weight:800}
+.search{display:block;width:100%;margin:12px 0 9px}
+.quick-filters{display:flex;flex-wrap:wrap;gap:6px}.quick-filters button,.side-tabs button{border:1px solid var(--line);background:white;color:var(--ink);padding:7px 10px;border-radius:8px;font-size:13px;font-weight:700}
+.quick-filters button[aria-pressed=true],.side-tabs button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:white}
+.minor-filter{justify-content:space-between;margin-top:9px;color:var(--muted);font-size:12px}
+.minor-filter select{padding:5px 8px;font-size:12px}
+.member-row{min-width:0;display:grid;grid-template-columns:minmax(140px,1fr) minmax(252px,auto) auto;align-items:center;gap:8px 12px;border-bottom:1px solid #f0e3d6;padding:12px 15px;background:#fff}
+.member-row:last-child{border-bottom:0}.member-row.kick-row{background:#fffbfa;border-left:4px solid #c9686e;padding-left:11px}.member-name{font-weight:850;font-size:16px;overflow-wrap:anywhere}
+.identity{min-width:0}.discord-info{font-size:11px;color:#826b5a;overflow-wrap:anywhere}.status-chip{font-size:11px;font-weight:700;display:inline-block;padding:3px 7px;border-radius:6px;margin:3px 0}
+.status-joined{background:#e4f1e7;color:#226640}.status-left{background:#fce5e6;color:#a53b45}.status-invited{background:#e0ebf2;color:#314f62}.status-not_invited,.status-archived{background:#f1ece6;color:#70665e}
+.badge-state{font-size:12px;font-weight:700;margin-top:4px;color:#8a5500}.badge-state.danger-text{color:var(--red)}.badge-state.unknown-text{color:#7a7069}
+.stars{display:grid;grid-template-columns:repeat(6,minmax(39px,1fr));gap:4px}
+.star{border:1px solid #e5d4c3;background:#fffdf9;color:#65594e;font-size:13px;padding:10px 6px;min-height:39px;border-radius:8px;font-weight:750;white-space:nowrap}
+.star.active{background:var(--gold);border-color:#dab148;color:#674400;box-shadow:inset 0 0 0 1px #be8b25}
+.star.none.active,.star[data-star="1"].active{background:#ffe1e1;border-color:#cf8d90;color:#962d38;box-shadow:inset 0 0 0 1px #cf8d90}
+.row-details{min-width:0;color:var(--muted);font-size:12px}.row-details summary{font-size:12px;font-weight:700;cursor:pointer;list-style-position:inside;white-space:nowrap}
+.row-details[open]{grid-column:1/-1}.row-details[open] summary{margin-bottom:7px}
+.member-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:7px 0}.member-actions .secondary,.delete{padding:6px 9px;font-size:12px;border:1px solid var(--line);background:white;border-radius:8px;color:var(--ink)}
+.member-actions select{font-size:12px;padding:6px 8px}.empty{padding:32px 12px;color:var(--muted);text-align:center}
+.side-wrap{min-width:0;position:sticky;top:12px}.side-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#f5e4d3;border:1px solid var(--line);padding:5px;border-radius:11px;margin-bottom:8px}
+.side-panel{padding:15px}.closeout-heading,.invite-head{display:flex;justify-content:space-between;gap:7px;align-items:flex-start}.closeout-heading h2,.invite-head h2{margin:0;font-size:16px;color:var(--red)}
+.closeout-heading h2 span{display:block;font-size:12px;color:var(--muted);font-weight:650}.count-danger{background:#fae6e6;color:#9d3944;border-radius:30px;padding:4px 11px;white-space:nowrap;font-size:13px}
+.candidate-list,.invite-list{display:grid;gap:7px;max-height:390px;overflow:auto;margin-top:8px}
+.candidate-name,.invite-person{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid #edd4d4;background:#fff6f6;padding:8px 10px;border-radius:9px;overflow-wrap:anywhere;color:#7e3039;font-size:14px}
+.candidate-name small,.invite-person small{display:block;color:var(--muted);font-size:11px}.candidate-name span{font-weight:850;white-space:nowrap}
+.candidate-empty,.invite-empty{font-size:13px;color:var(--muted);padding:12px;text-align:center}
+.closeout-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.closeout-actions .secondary{font-size:12px;padding:7px 9px}
+.invite-head small{font-size:12px;color:var(--muted)}.invite-head h2{color:var(--ink)}.invite-head>b,.invite-person>b{background:#ffe8a8;color:#785000;border-radius:8px;padding:5px 8px;white-space:nowrap}
+.invite-person{background:#fffdf6;color:var(--ink);border-color:#efdbad}.status-summary{margin-top:12px;border-top:1px solid var(--line);padding-top:7px;color:var(--muted);font-size:12px}.status-summary>div{display:flex;justify-content:space-between;gap:8px}
+.workflow-hint{display:flex;gap:9px;flex-wrap:wrap;align-items:center;background:#e0ebf2;color:#314f62;padding:12px;border-radius:10px;margin-bottom:12px;font-size:13px}.workflow-hint b{display:grid;place-items:center;border-radius:6px;background:#fff;width:22px;height:22px}
+.archive-list{display:grid;gap:7px;margin:14px 0;max-height:500px;overflow:auto}.archive-person{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:9px;padding:11px;background:#fff}.archive-person input{width:19px;height:19px;accent-color:var(--brand);flex:none}.archive-person small{display:block;color:var(--muted);font-size:12px}.archive-button{background:#a53b45;border-color:#a53b45}
+.review-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.review-stats>div{background:#fff0df;border:1px solid var(--line);padding:12px;border-radius:10px;font-size:12px;color:var(--muted)}.review-stats b{display:block;font-size:23px;color:var(--brand-dark)}
+.review-list{max-height:440px;overflow:auto;margin:12px 0}.review-list h3{font-size:16px;margin:14px 0 5px}.review-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,1fr);gap:7px;padding:10px;border-bottom:1px solid var(--line);align-items:center}.review-row small,.review-row strong{display:block;overflow-wrap:anywhere}.review-row small{font-size:12px;color:var(--muted)}.tag-change{color:var(--brand-dark);font-weight:750}.next-step{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;z-index:10;left:50%;top:16px;transform:translate(-50%,-120px);opacity:0;background:#493323;color:white;box-shadow:0 6px 24px #0003;padding:12px 16px;border-radius:10px;max-width:90vw;transition:.2s}.toast.show{transform:translate(-50%,0);opacity:1}.toast.error{background:var(--red)}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}.side-wrap{position:static;grid-row:1}.side-tabs{max-width:400px}.candidate-list,.invite-list{display:flex;flex-wrap:wrap;max-height:145px;overflow:auto}.candidate-name,.invite-person{flex:1 1 150px}.member-row{grid-template-columns:minmax(140px,1fr) minmax(260px,auto) auto}}
+@media(max-width:700px){.header-inner,.container{padding:12px}.header h1{font-size:18px}.header .sync{font-size:11px}.header-inner{flex-wrap:wrap}.summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.metric{padding:8px}.metric small{font-size:11px}.metric strong{font-size:22px}.metric em{font-size:11px}.progress-metric{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px}.progress-metric strong{font-size:17px;grid-column:3;grid-row:1;margin:0}.progress-metric progress{grid-column:2;grid-row:1;margin:0}
+.task-nav{gap:6px;margin-bottom:12px}.task-nav button{padding:9px 6px;gap:4px;flex-direction:column;align-items:center;text-align:center}.task-nav b{font-size:12px;white-space:nowrap}.task-nav small{font-size:10px}.task-nav button[aria-pressed=true]{padding:8px 5px}.task-nav .step{width:26px;height:24px;min-width:26px}
+.month-picker{min-width:0;flex:1;gap:4px}.month-picker strong{font-size:18px;white-space:nowrap}.month-row .secondary{padding:9px 8px;font-size:12px}
+.member-row{grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:10px 12px}.member-row.kick-row{padding-left:8px}.member-row .stars{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.row-details{grid-column:2;grid-row:1;align-self:start}.row-details[open]{grid-column:1/-1;grid-row:3}.row-details summary{white-space:nowrap}.star{padding:8px 3px;font-size:12px;min-height:39px}.row-details[open] .member-actions{flex-wrap:wrap}.member-head{padding:13px}.member-head p{font-size:12px}.minor-filter{gap:3px}.minor-filter label{font-size:11px}.panel{padding:14px}.side-panel{padding:12px}.review-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.review-row{grid-template-columns:1fr}
+}
+@media(max-width:360px){.logo{width:36px;height:36px}.header h1{font-size:16px}.metric small{font-size:10px}.task-nav b{font-size:11px}.star{font-size:11px}.member-row .stars{gap:3px}.side-panel{padding:10px}.task-nav small{font-size:9px}}
 
-[hidden]{display:none!important}
-.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:20px}
-.panel h2{margin:0 0 8px;font-size:20px}.panel p{font-size:14px;color:var(--muted);line-height:1.6;margin:6px 0 12px}
-.primary{background:var(--purple);color:white;font-size:15px;font-weight:800;border:0;border-radius:12px;padding:12px 18px;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}.secondary{padding:10px 16px}.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.loginform{display:grid;gap:12px;max-width:450px}.loginform label{display:grid;gap:4px;font-size:14px;font-weight:700}.loginform input,.toolbar select,.review-row select{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;min-width:0;max-width:100%}
-.member-actions{flex-wrap:wrap}.member-actions .secondary{padding:8px 10px;font-size:12px}
-.review-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}.review-stats>div{background:#f6f3ff;padding:12px;border-radius:12px;font-size:12px;color:var(--muted)}.review-stats b{display:block;font-size:24px;color:var(--ink)}
-.review-row{display:grid;grid-template-columns:minmax(160px,1fr) minmax(180px,1fr);align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.review-row strong,.review-row small{display:block;overflow-wrap:anywhere}.review-row small,.discord-info{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.review-list{max-height:400px;overflow:auto;margin:12px 0}.review-list h3{font-size:15px;margin:16px 0 0}.warn{color:#a33044!important}.tag-change{color:#b67800;font-weight:700}.header .secondary{padding:9px 10px}.member-head .toolbar{margin-top:12px}
-@media(max-width:520px){.panel{padding:14px}.review-row{grid-template-columns:1fr;gap:6px}.review-stats{grid-template-columns:repeat(2,1fr)}.sync{margin-left:0}.header-inner{flex-wrap:wrap}.member-head .toolbar select{width:100%}}
 
-/* Monthly closeout: candidate names stay visible independently of search filters. */
-.closeout{border-color:#f3ccd2;padding:18px 20px}
-.closeout-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.closeout-heading h2{margin:0;color:#882e43}
-.count-danger{background:#fae0e5;color:#962a40;border-radius:99px;padding:6px 13px;font-weight:800}
-.candidate-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.candidate-name{background:#fff2f4;border:1px solid #e7b5c0;color:#902c40;border-radius:12px;padding:8px 11px;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere;max-width:100%;font-size:14px}
-.candidate-name span{font-weight:800;white-space:nowrap}
-.candidate-name small{display:block;color:#8b5160;font-size:12px}
-.candidate-empty{color:#79738f;font-size:14px;margin:6px 0}
-.closeout-actions{margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.closeout-actions .secondary{padding:9px 13px}
-.archive-panel{border-color:#e0d8ec;margin-bottom:20px}
-.archive-panel summary{cursor:pointer;font-weight:800;font-size:16px;color:#514365}
-.archive-list{display:grid;gap:6px;margin:13px 0}
-.archive-person{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
-.archive-person input{width:20px;height:20px;flex:none;accent-color:var(--purple)}
-.archive-person small{display:block;color:var(--muted)}
-.archive-button{background:#9b3648}
-.member-row.kick-row{border-left:4px solid #c24c60;background:#fff8f9;padding-left:18px}
-.kick-tag{color:#9a2e43;font-weight:800;font-size:12px;margin-top:4px}
-.status-archived{background:#ece9f5;color:#6b5c84}
-.stars{grid-template-columns:repeat(3,minmax(44px,1fr))}
-.star.none{font-size:12px;color:#837b91}.star.none.active{background:#fbdce3;color:#902c40;border-color:#dea3af}
-.star[data-star="1"].active{background:#fbdce3;color:#902c40;border-color:#dea3af}
-@media(max-width:1080px){.stars{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media(max-width:480px){.closeout,.archive-panel{padding:14px}.stars{grid-template-columns:repeat(3,minmax(0,1fr))}.star{min-height:37px}.member-row.kick-row{padding-left:12px}}
+.mobile-side-toggle{display:none}
+@media(min-width:701px){.member-row{grid-template-columns:minmax(140px,1fr) minmax(294px,auto) auto}.stars{grid-template-columns:repeat(6,minmax(44px,1fr));gap:5px}.star{min-height:43px;font-size:14px}}
+@media(max-width:1000px){.mobile-side-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;border:1px solid var(--line);background:#fffdf9;border-radius:10px;padding:9px 12px;color:var(--ink);font-size:13px;font-weight:800;text-align:left}.mobile-side-toggle span{color:var(--red);background:#fce9e9;border-radius:8px;padding:3px 8px;font-size:12px}.side-wrap[data-open="false"] .side-tabs,.side-wrap[data-open="false"] #candidatePanel,.side-wrap[data-open="false"] #qualifiedPanel{display:none!important}.side-wrap[data-open="true"] .side-tabs{margin-top:8px}}
+@media(max-width:700px){.member-head .input-help{margin:4px 0 7px}.member-head .input-help span{display:none}.member-head .eyebrow{display:none}.member-head .section-head h2{font-size:18px}.manual-add{margin:6px 0}.search{margin:8px 0 7px}.quick-filters button{padding:6px 9px;font-size:12px}.quick-filters [data-filter="left"]{display:none}.minor-filter{margin-top:7px}.task-nav small{font-size:10px}.summary{margin-bottom:10px}.task-nav{margin-bottom:10px}.layout{gap:10px}.member-head{padding:11px}.member-head .toolbar label{font-size:11px}}
+
+/* Layout B: primary menu at left on large screens; the task stays in one common workspace. */
+.header-inner,.container{max-width:1480px}.workspace-shell{min-width:0}
+.nav-caption,.nav-note{display:none}
+.work-area{min-width:0}
+.metric-action{text-align:left;position:relative}
+.metric-action:hover{border-color:#c34d12;box-shadow:0 2px 7px #8c410c16}
+.metric-action:after{content:"›";position:absolute;right:10px;top:10px;color:var(--brand);font-size:18px;font-weight:800}
+.metric-action.progress-metric:after{display:none}
+.section-actions{display:flex;align-items:center;gap:8px}.section-actions .secondary{font-size:12px;padding:6px 9px;white-space:nowrap}
+.manual-add{background:#fff3e5;padding:8px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px}.manual-add form{margin:0}
+.search-area{display:flex;align-items:stretch;gap:6px;margin:8px 0}.search-area .search{flex:1;margin:0}.search-area .secondary{font-size:12px;padding:7px 10px}
+.minor-filter details{text-align:right;position:relative}.minor-filter summary{cursor:pointer;font-weight:700;color:var(--brand-dark)}.minor-filter .extra-filter-label{display:flex;align-items:center;gap:5px;margin-top:4px}
+.candidate-name{width:100%;cursor:pointer;text-align:left}.candidate-name:hover{border-color:#bf646b;background:#ffeded}.candidate-name .candidate-enter{font-size:10px;display:block;color:#90616a;white-space:nowrap;font-weight:600;margin-top:3px;text-align:right}.candidate-name .target-score{text-align:right}
+.archive-footer{border-top:1px solid var(--line);margin-top:15px;padding-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+@media(min-width:1140px){
+ .workspace-shell{display:grid;grid-template-columns:178px minmax(0,1fr);gap:16px;align-items:start}
+ .nav-panel{position:sticky;top:14px;border:1px solid var(--line);background:#fffdf9;border-radius:13px;padding:10px}
+ .nav-caption{display:block;margin:5px 6px 11px;font-weight:800;color:var(--muted);font-size:13px}
+ .task-nav{display:grid;grid-template-columns:1fr;gap:7px;margin:0}
+ .task-nav button{padding:10px 8px;gap:7px}.task-nav button[aria-pressed=true]{padding:9px 7px}.task-nav .step{min-width:25px;width:25px;height:28px;font-size:10px}
+ .task-nav b{font-size:13px;white-space:nowrap}.task-nav small{font-size:10px}
+ .nav-note{display:block;border-top:1px solid var(--line);margin-top:14px;padding:10px 5px 3px;font-size:11px;color:var(--muted)}.nav-note b{color:var(--brand-dark)}.nav-note p{margin:4px 0}
+ .layout{grid-template-columns:minmax(0,1fr) minmax(240px,280px);gap:12px}
+ .member-row{grid-template-columns:minmax(110px,1fr) minmax(250px,auto) auto;gap:7px;padding:10px 12px}.member-row.kick-row{padding-left:8px}
+ .stars{grid-template-columns:repeat(6,minmax(38px,1fr));gap:4px}.star{font-size:13px;padding:9px 5px}
+ .member-head{padding:13px}.section-head h2{font-size:20px}.metric{padding:9px 12px}.metric strong{font-size:25px}.summary{gap:7px;margin-bottom:12px}
+ .side-wrap{position:sticky;top:14px}.side-panel{padding:12px}
+}
+@media(min-width:1140px) and (max-width:1220px){.layout{grid-template-columns:1fr}.side-wrap{grid-row:1;position:static}.mobile-side-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink);font-weight:700}.side-wrap[data-open="false"] .side-tabs,.side-wrap[data-open="false"] #candidatePanel,.side-wrap[data-open="false"] #qualifiedPanel{display:none!important}.side-wrap[data-open="true"] .side-tabs{margin-top:8px}.candidate-list,.invite-list{display:flex;flex-wrap:wrap}.candidate-name,.invite-person{flex:1 1 180px}}
+@media(max-width:1139px){.nav-panel{margin-bottom:10px}.nav-panel .task-nav{margin-bottom:0}.work-area .month-row{margin-top:3px}}
+@media(max-width:700px){.metric-action:after{right:5px;top:7px;font-size:14px}.section-actions{gap:4px}.section-actions .secondary{font-size:11px;padding:5px 7px}.minor-filter summary{font-size:11px}.search-area{margin:5px 0}.task-nav{margin-bottom:7px}.candidate-name .candidate-enter{font-size:10px}}
 </style>
 </head>
 <body>
-<header class="header"><div class="header-inner"><div class="logo">★</div><div><h1>星バッジ メンバー管理</h1><p>IRIAM × Discord ・ v0.1.3</p></div><span id="syncState" class="sync">接続中…</span><button id="logout" class="secondary" hidden>ログアウト</button></div></header>
+<header class="header"><div class="header-inner"><div class="logo">★</div><div><h1>星バッジ メンバー管理</h1><p>IRIAM × Discord ・ v0.1.4</p></div><span id="syncState" class="sync">接続中…</span><button id="logout" class="secondary" hidden>ログアウト</button></div></header>
 <main class="container">
   <section id="loginPanel" class="panel"><h2>管理者ログイン</h2><p>BadgeManagement専用の管理者アカウントでログインしてください。</p><form id="loginForm" class="loginform"><label>メールアドレス<input id="email" type="email" autocomplete="username" required></label><label>パスワード<input id="password" type="password" autocomplete="current-password" required></label><button class="primary">ログイン</button></form><p id="loginMessage" role="status"></p></section>
   <div id="workspace" hidden>
-  <section class="panel"><h2>Discord参加状態の取得</h2><p>参加者の名前・ID・在籍状況だけを取得します。星数・ロール・キックには影響しません。</p>
+<div class="workspace-shell"><div class="nav-panel"><p class="nav-caption">運営メニュー</p><nav class="task-nav" aria-label="作業メニュー">
+<button data-view="sync" aria-pressed="false"><span class="step">01</span><span><b>Discord取得</b><small id="syncNavLabel">参加状況を更新</small></span></button>
+<button data-view="input" aria-pressed="true"><span class="step">02</span><span><b>バッジ入力</b><small id="inputNavLabel">星数・候補を確認</small></span></button>
+<button data-view="archive" aria-pressed="false"><span class="step">03</span><span><b>退出済み整理</b><small id="archiveNavLabel">退出した人を除外</small></span></button>
+</nav><div class="nav-note"><b>月次整理の流れ</b><p>参加者取得 → 星数確認 → 退出済み整理。いつでも切り替えできます。</p></div></div><div class="work-area">  <section class="month-row"><div class="month-picker"><button id="prevMonth" aria-label="前の月">‹</button><strong id="monthLabel"></strong><button id="nextMonth" aria-label="次の月">›</button></div><button id="currentMonth" class="secondary">今月を表示</button></section>
+<section class="summary" aria-label="選択月の状況">
+  <article class="metric"><small>登録者</small><strong><span id="memberCount">0</span><em>名</em></strong></article>
+  <article class="metric"><small>参加中</small><strong><span id="joinedCount">0</span><em>名</em></strong></article>
+  <button type="button" class="metric gold-metric metric-action" data-filter="qualified" title="★2以上を表示"><small>★2以上</small><strong><span id="qualifiedCount">0</span><em>名</em></strong></button>
+  <button type="button" class="metric warn-metric metric-action" data-filter="kick" title="キック候補を表示"><small>キック候補</small><strong><span id="candidateTotal">0</span><em>名</em></strong></button>
+  <button type="button" class="metric progress-metric metric-action" data-filter="unchecked" title="参加中・未確認を表示"><small>参加中の確認進捗</small><strong><span id="checkedJoined">0</span><em> / <span id="allJoined">0</span>名</em></strong><progress id="inputProgress" max="1" value="0"></progress></button>
+  </section><div id="syncView" data-page="sync" hidden>  <section class="panel sync-panel"><h2>Discord参加状態の取得</h2><p>現在のDiscord参加者を取得し、変更内容を確認してから名簿に反映します。星数・ロール・キックには影響しません。</p>
   <div class="toolbar"><button id="collect" class="primary" disabled>Discord参加者を取得</button><span id="collectStatus" role="status">名簿を読み込み中…</span></div>
   <div id="review" hidden><div class="review-stats"><div>既存の変更<b id="diffCount">0</b></div><div>未紐付けのDiscord参加者<b id="unmatchedCount">0</b></div><div>未紐付けの既存名簿<b id="unlinkedCount">0</b></div><div>変更なし<b id="sameCount">0</b></div></div>
      <p>既存の名前と各月の星数を保持します。名前が同じでも自動紐付けしません。初回は一致する人を選択してください。</p>
      <div id="reviewList" class="review-list"></div>
      <div class="toolbar"><button id="matchNames" class="secondary">同名候補を選択（確認用）</button><button id="newRemaining" class="secondary">未選択をすべて新規登録にする</button><button id="apply" class="primary">確認した差分を保存</button><button id="cancel" class="secondary">キャンセル</button></div>
-     <p id="reviewMessage" role="status"></p></div></section>
-  <section class="month-row"><div class="month-picker"><button id="prevMonth" aria-label="前の月">‹</button><strong id="monthLabel"></strong><button id="nextMonth" aria-label="次の月">›</button></div><button id="currentMonth" class="secondary">今月を表示</button></section>
-  <section class="summary"><article><span class="summary-icon purple">♙</span><div><small>登録者</small><strong><span id="memberCount">0</span>名</strong></div></article><article><span class="summary-icon gold">★</span><div><small>星2以上</small><strong><span id="qualifiedCount">0</span>名</strong></div></article><article><span class="summary-icon green">✓</span><div><small>参加中</small><strong><span id="joinedCount">0</span>名</strong></div></article></section>
-  <section class="panel closeout" aria-label="キック候補">
+     <p id="reviewMessage" role="status"></p></div><div class="next-step"><button class="secondary" data-go-view="input">バッジ入力へ</button><button class="secondary" data-go-view="archive">退出済み整理へ</button></div></section>
+</div>
+<div id="inputView" data-page="input"><div class="layout">
+    <section class="member-card"><div class="member-head"><div class="section-head"><div><p class="eyebrow">STEP 02</p><h2>バッジ入力</h2></div><div class="section-actions"><span class="tag">自動保存</span><button type="button" id="toggleAdd" class="secondary" aria-expanded="false" aria-controls="manualAdd">＋ 登録</button></div></div><p class="input-help">「なし」＝確認済み、未入力＝未確認。<span>選択済みの星を再度押すと未確認に戻ります。</span></p><div class="manual-add" id="manualAdd" hidden><form id="addForm"><input id="nameInput" maxlength="80" placeholder="新しい名前を入力" autocomplete="off" required><button type="submit">＋ 登録</button></form></div><div class="search-area"><input id="searchInput" class="search" placeholder="⌕  名前・Discord IDを検索"><button type="button" id="clearSearch" class="secondary">解除</button></div><div class="quick-filters" aria-label="名簿の絞り込み"><button data-filter="all" aria-pressed="true">すべて</button><button data-filter="unchecked" aria-pressed="false">未確認</button><button data-filter="kick" aria-pressed="false">キック候補</button><button data-filter="qualified" aria-pressed="false">★2以上</button><button data-filter="left" aria-pressed="false">退出済み</button></div><div class="toolbar minor-filter"><span id="filteredCount"></span><details id="extraFilters"><summary>その他の条件</summary><label class="extra-filter-label">表示：<select id="filter"><option value="all">すべて</option><option value="joined">参加中</option><option value="left">退出済み</option><option value="unlinked">未紐付け</option><option value="qualified">星2以上</option><option value="kick">キック候補（★1・なし）</option><option value="unchecked">参加中・未確認</option><option value="missing">星数未入力</option><option value="archived">整理済み（履歴）</option></select></label></details></div></div><div id="memberList"><div class="empty">読み込み中…</div></div></section>
+<aside class="side-wrap" data-open="false"><button id="mobileSideToggle" class="mobile-side-toggle" type="button" aria-expanded="false" aria-controls="candidatePanel qualifiedPanel">候補名・★2以上を確認 <span id="mobileCandidateCount">0名</span></button><div class="side-tabs" aria-label="確認リスト"><button data-side="kick" aria-pressed="true">キック候補</button><button data-side="qualified" aria-pressed="false">★2以上</button></div><div id="candidatePanel">  <section class="side-panel closeout" aria-label="キック候補">
     <div class="closeout-heading"><h2>キック候補 · <span id="kickMonth"></span></h2><span class="count-danger"><b id="kickCount">0</b>名</span></div>
-    <p>参加中で★1または「なし」を確認した人を表示します。未確認は含めません。Discordでのキックは手動で行ってください。</p>
+    <p>★1・なしを確認した参加中の人。キックはDiscordで手動実施。</p>
     <div id="kickList" class="candidate-list" aria-live="polite"></div>
-    <div class="closeout-actions"><button id="jumpKick" class="secondary">候補者だけ絞り込む</button><button id="jumpMissing" class="secondary">参加中・未確認 <b id="unconfirmedCount">0</b>名</button></div>
+    <div class="closeout-actions"><button id="jumpKick" class="secondary">候補者だけ絞り込む</button><button id="jumpMissing" class="secondary">未確認 <b id="unconfirmedCount">0</b>名</button></div>
   </section>
-  <details id="archivePanel" class="panel archive-panel"><summary>退出済みの名簿整理 <span id="archiveCount">0</span>名</summary>
-    <p>Discord参加者を取得して差分を保存した後、退出済みの人を選択してください。通常の名簿から非表示にし、過去の星数・名前は保持します。Discordでのキックは行いません。</p>
-    <div id="archiveList" class="archive-list"></div>
-    <div class="toolbar"><button id="selectArchive" class="secondary">全員選択</button><button id="clearArchive" class="secondary">選択解除</button><button id="archiveSelected" class="primary archive-button" disabled>選択した人を一覧から除外（0名）</button><button id="showArchived" class="secondary">整理済みの履歴を見る</button></div>
+</div>    <section class="invite-card side-panel" id="qualifiedPanel" hidden><div class="invite-head"><div><small>★2以上のメンバー</small><h2 id="inviteMonth"></h2></div><b><span id="inviteCount">0</span>名</b></div><div id="inviteList" class="invite-list"></div><div class="status-summary"><p>状態の目安</p><div><span>↪ 参加中 <b id="joinedSide">0</b>名</span><span>↩ 退出済み <b id="leftSide">0</b>名</span></div></div></section>
+</aside></div></div>
+<div id="archiveView" data-page="archive" hidden>  <section id="archivePanel" class="panel archive-panel"><div class="section-head"><div><p class="eyebrow">STEP 03</p><h2>退出済みの名簿整理</h2></div><span class="count-danger"><b id="archiveCount">0</b>名</span></div>
+    <p>先にDiscord上でキック・退出を確認し、参加者取得で差分を保存してください。選択して整理すると通常名簿から除外します。過去の星数・名前は残ります。</p>
+    <div class="workflow-hint"><b>1</b> Discordで退出確認 <span>→</span> <b>2</b> 参加者取得・差分保存 <span>→</span> <b>3</b> 選択して一覧から除外</div><button class="secondary" data-go-view="sync">参加状態を取得する画面へ</button><div id="archiveList" class="archive-list"></div>
+    <div class="toolbar"><button id="selectArchive" class="secondary">全員選択</button><button id="clearArchive" class="secondary">選択解除</button><button id="archiveSelected" class="primary archive-button" disabled>選択した人を一覧から除外（0名）</button></div><div class="archive-footer"><button id="showArchived" class="secondary">整理済みの履歴を見る</button><button class="secondary" data-go-view="input">バッジ入力へ</button></div>
     <p id="archiveMessage" role="status"></p>
-  </details>
-  <div class="layout">
-    <section class="member-card"><div class="member-head"><h2>登録メンバー</h2><p>星を押して今月の記録を更新。「なし」は確認済みのバッジなし、未入力は未確認です。</p><form id="addForm"><input id="nameInput" maxlength="80" placeholder="新しい名前を入力" autocomplete="off" required><button type="submit">＋ 登録</button></form><input id="searchInput" class="search" placeholder="⌕  名前・Discord IDを検索"><div class="toolbar"><label>表示：<select id="filter"><option value="all">すべて</option><option value="joined">参加中</option><option value="left">退出済み</option><option value="unlinked">未紐付け</option><option value="qualified">星2以上</option><option value="kick">キック候補（★1・なし）</option><option value="unchecked">参加中・未確認</option><option value="missing">星数未入力</option><option value="archived">整理済み（履歴）</option></select></label></div></div><div id="memberList"><div class="empty">読み込み中…</div></div></section>
-    <aside class="invite-card"><div class="invite-head"><div><small>星2以上のメンバー</small><h2 id="inviteMonth"></h2></div><b><span id="inviteCount">0</span>名</b></div><div id="inviteList" class="invite-list"></div><div class="status-summary"><p>状態の目安</p><div><span>↪ 参加中 <b id="joinedSide">0</b>名</span><span>↩ 退出済み <b id="leftSide">0</b>名</span></div></div></aside>
-  </div>
-</div></main>
+  </section>
+</div>
+</div></div></div></main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=0.1.4"></script>
 </body>
 </html>
