@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {analyze,prepare,canonical,qualifiesBadge} from '../reconcile.js';
+import {analyze,prepare,canonical,qualifiesBadge,kickCandidate,isUnknownBadge,canArchive,prepareArchive,isArchived} from '../reconcile.js';
 const guild='123456789012345678',a='223456789012345678',b='323456789012345678',c='423456789012345678',d='523456789012345678';
 const mk=(id,name)=>({id,username:name,displayName:name});
 const existing={old1:{name:'IRIAM名A',discordStatus:'joined',discordId:a,discordGuildId:guild,discordName:'old',discordDisplayName:'old',note:'保持'},old2:{name:'招待前の人',discordStatus:'invited'},old3:{name:'退会していない記録',discordStatus:'joined'},old4:{name:'退出者',discordStatus:'joined',discordGuildId:guild,discordId:b}};
@@ -51,4 +51,34 @@ test('管理対象外IDは未登録にも退出にもならず、既存レコー
 test("星2以上だけ集計し、星1・星なし・未入力は対象外",()=>{
   for(const n of [2,3,4,5,"2"])assert.equal(qualifiesBadge(n),true);
   for(const n of [0,1,undefined,null,"",6,-1,2.5])assert.equal(qualifiesBadge(n),false);
+});
+
+test("候補は参加中の★1と明示的な0のみ、空欄は未確認",()=>{
+ const m={discordStatus:"joined"};
+ for(const n of [0,1,"0","1"])assert(kickCandidate(m,n));
+ for(const n of [undefined,null,"",2,3,4,5])assert(!kickCandidate(m,n));
+ for(const n of [undefined,null,"",6])assert(isUnknownBadge(n));
+ for(const status of ["invited","left","not_invited"])assert(!kickCandidate({discordStatus:status},1));
+ assert(!kickCandidate({...m,archivedAt:1},0));
+});
+test("退出済みの選択者のみ整理してキーと履歴を保持・再参加で同一レコード復帰",()=>{
+ const out=prepare(existing,snap,{},()=>"-new").result;
+ const checked={...snap,fetchedAt:Date.now()};
+ assert(canArchive(out.old4));
+ const archived=prepareArchive(out,checked,["old4"]);
+ assert(isArchived(archived.old4));assert.equal(archived.old4.name,out.old4.name);
+ assert.equal(archived.old4.discordId,b);assert.deepEqual(archived.old1,out.old1);
+ assert(!isArchived(out.old4));assert(!canArchive(archived.old4));
+ const back={...checked,members:[...checked.members,mk(b,"戻った方")]};
+ const diff=analyze(archived,back);
+ assert(diff.known.find(m=>m.key==="old4").restored);
+ const result=prepare(archived,back,{},()=>"-new").result;
+ assert(!isArchived(result.old4));assert.equal(result.old4.discordStatus,"joined");
+ assert.equal(result.old4.name,out.old4.name);assert.equal(result.old4.discordId,b);
+ assert.throws(()=>prepareArchive(out,back,["old4"]),/参加状況/);
+ assert.throws(()=>prepareArchive(out,checked,["old1"]),/参加状況/);
+ assert.throws(()=>prepareArchive(out,checked,["old3"]),/参加状況/);
+ assert.throws(()=>prepareArchive(out,{...checked,excludedIds:[b]},["old4"]),/参加状況/);
+ assert.throws(()=>prepareArchive(out,{...checked,fetchedAt:Date.now()-660000},["old4"]),/古い/);
+ assert.throws(()=>prepareArchive(out,{...checked,guildId:c},["old4"]),/別サーバー/);
 });
