@@ -6,6 +6,31 @@ import{analyze,prepare,canonical,exclusionSet,qualifiesBadge,isArchived,hasNoBad
 const app=initializeApp(config.firebase),db=getDatabase(app),auth=getAuth(app);
 await setPersistence(auth,browserSessionPersistence);
 const $=id=>document.getElementById(id);
+let activeView="input",activeSide="kick";
+function switchView(view){
+ if(!["sync","input","archive"].includes(view))return;
+ activeView=view;
+ document.querySelectorAll("[data-page]").forEach(el=>el.hidden=el.dataset.page!==view);
+ document.querySelectorAll("[data-view]").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.view===view)));
+}
+function switchSide(side){
+ activeSide=side;
+ $("candidatePanel").hidden=side!=="kick";$("qualifiedPanel").hidden=side!=="qualified";
+ document.querySelectorAll("[data-side]").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.side===side)));
+}
+$("mobileSideToggle").onclick=()=>{
+ const wrap=document.querySelector(".side-wrap"),open=wrap.dataset.open!=="true";
+ wrap.dataset.open=String(open);$("mobileSideToggle").setAttribute("aria-expanded",String(open));
+};
+$("toggleAdd").onclick=()=>{const panel=$("manualAdd"),open=panel.hidden;panel.hidden=!open;$("toggleAdd").setAttribute("aria-expanded",String(open));if(open)$("nameInput").focus();};
+$("clearSearch").onclick=()=>{$("searchInput").value="";render();$("searchInput").focus();};
+document.addEventListener("click",e=>{
+ const tab=e.target.closest("[data-view],[data-go-view]"),side=e.target.closest("[data-side]"),filter=e.target.closest("[data-filter]"),person=e.target.closest("[data-focus-member]");
+ if(person){const m=memberMap[person.dataset.focusMember];if(!m)return;switchView("input");$("filter").value="all";$("searchInput").value=m.discordId||m.name;render();$("memberList").scrollIntoView({block:"start",behavior:"smooth"});return;}
+ if(tab){switchView(tab.dataset.view||tab.dataset.goView);return;}
+ if(side){switchSide(side.dataset.side);return;}
+ if(filter){switchView("input");$("filter").value=filter.dataset.filter;$("searchInput").value="";render();}
+});
 let excludedIds=new Set(),archiveSelection=new Set();
 let month=localMonth(),memberMap={},badges={},stopMembers=null,stopBadges=null,ready=false,badgeReady=false,authorized=false,stage=null,busy=false,authGeneration=0;
 function localMonth(){const d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0");return `${y}-${m}`;}
@@ -42,7 +67,7 @@ function refreshButtons(){
   $("jumpKick").disabled=!badgeReady;$("jumpMissing").disabled=!badgeReady;
   $("prevMonth").disabled=$("nextMonth").disabled=$("currentMonth").disabled=busy;
 }
-function resetReview(){stage=null;$("review").hidden=true;$("reviewList").replaceChildren();$("reviewMessage").textContent="";refreshButtons();}
+function resetReview(){stage=null;$("syncNavLabel").textContent="参加状況を更新";$("review").hidden=true;$("reviewList").replaceChildren();$("reviewMessage").textContent="";refreshButtons();}
 function stop(){stopMembers?.();stopBadges?.();stopMembers=stopBadges=null;memberMap={};badges={};excludedIds=new Set();archiveSelection.clear();ready=false;badgeReady=false;resetReview();}
 function subscribeMonth(){
   stopBadges?.();badges={};badgeReady=false;render();
@@ -66,8 +91,16 @@ function render(){
   const left=members.filter(m=>canArchive(m,excludedIds));
   $("kickMonth").textContent=monthText(month);$("kickCount").textContent=candidates.length;
   $("unconfirmedCount").textContent=unknown.length;
-  $("kickList").innerHTML=!badgeReady?'<p class="candidate-empty">星数を読み込み中…</p>':candidates.length?candidates.map(m=>`<div class="candidate-name"><div><b>${esc(m.name)}</b>${m.discordId?'<small>Discord：'+esc(m.discordDisplayName||m.discordName)+'</small>':'<small>未紐付け・本人確認</small>'}</div><span>${hasNoBadge(badges[m.id])?"なし":"★1"}</span></div>`).join(""):'<p class="candidate-empty">確認済みの候補者はいません。</p>';
+  $("kickList").innerHTML=!badgeReady?'<p class="candidate-empty">星数を読み込み中…</p>':candidates.length?candidates.map(m=>`<button type="button" class="candidate-name" data-focus-member="${esc(m.id)}" aria-label="${esc(m.name)}さんの入力欄を表示"><div><b>${esc(m.name)}</b>${m.discordId?'<small>Discord：'+esc(m.discordDisplayName||m.discordName)+'</small>':'<small>未紐付け・本人確認</small>'}</div><div class="target-score"><span>${hasNoBadge(badges[m.id])?"なし":"★1"}</span><small class="candidate-enter">入力欄へ ›</small></div></button>`).join(""):'<p class="candidate-empty">確認済みの候補者はいません。</p>';
   $("archiveCount").textContent=left.length;
+  $("candidateTotal").textContent=candidates.length;$("mobileCandidateCount").textContent="候補 "+candidates.length+"名";
+  const countJoined=members.filter(m=>m.discordStatus==="joined").length;
+  const checked=badgeReady?countJoined-unknown.length:0;
+  $("checkedJoined").textContent=checked;$("allJoined").textContent=countJoined;
+  $("inputProgress").max=Math.max(1,countJoined);$("inputProgress").value=checked;
+  $("inputNavLabel").textContent=badgeReady?"未確認 "+unknown.length+"名":"星数を読み込み中";
+  $("archiveNavLabel").textContent="整理対象 "+left.length+"名";
+  $("syncNavLabel").textContent=stage?"差分の確認待ち":"参加状況を更新";
   archiveSelection=new Set([...archiveSelection].filter(id=>left.some(m=>m.id===id)));
   $("archiveList").innerHTML=left.length?left.map(m=>`<label class="archive-person"><input type="checkbox" data-archive="${esc(m.id)}" ${archiveSelection.has(m.id)?"checked":""}><div><b>${esc(m.name)}</b><small>${esc(m.discordDisplayName)}（@${esc(m.discordName)}）</small></div></label>`).join(""):'<p class="candidate-empty">整理できる退出済みメンバーはいません。参加状態を取得してください。</p>';
   const q=$("searchInput").value.trim().toLowerCase(),filter=$("filter").value;
@@ -76,12 +109,14 @@ function render(){
     if(q&&![m.name,m.discordName,m.discordDisplayName,m.discordId].join(" ").toLowerCase().includes(q))return false;
     return filter==="archived"||filter==="kick"&&kickCandidate(m,badges[m.id])||filter==="unchecked"&&m.discordStatus==="joined"&&isUnknownBadge(badges[m.id])||filter==="all"||filter==="unlinked"&&!m.discordId||filter==="qualified"&&qualifiesBadge(badges[m.id])||filter==="missing"&&isUnknownBadge(badges[m.id])||m.discordStatus===filter;
   });
+  $("filteredCount").textContent=filtered.length+"名を表示";
+  document.querySelectorAll("[data-filter]").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.filter===filter)));
   $("memberCount").textContent=members.length;$("qualifiedCount").textContent=qualified.length;$("joinedCount").textContent=joined;$("inviteCount").textContent=qualified.length;$("joinedSide").textContent=joined;$("leftSide").textContent=members.filter(m=>m.discordStatus==="left").length;
   $("memberList").innerHTML=filtered.length?filtered.map(m=>{
     const s=badges[m.id],st=Object.hasOwn(labels,m.discordStatus)?m.discordStatus:"not_invited";
     const archive=isArchived(m),candidate=badgeReady&&kickCandidate(m,s);
     if(archive)return `<div class="member-row"><div><div class="member-name">${esc(m.name)}</div><span class="status-chip status-archived">整理済み・履歴</span></div><div class="discord-info">${isUnknownBadge(s)?"星数：未確認":hasNoBadge(s)?"星数：なし":"星数：★"+esc(s)}</div><div class="discord-info">再参加時に取得・差分保存で復帰</div></div>`;
-    return `<div class="member-row${candidate?" kick-row":""}"><div><div class="member-name">${esc(m.name)}</div><span class="status-chip status-${st}">${labels[st]}${m.discordId?" · 自動取得":" · 手動"}</span>${m.discordId?`<div class="discord-info">${esc(m.discordDisplayName)}（@${esc(m.discordName)}）<br>${esc(m.discordId)}</div>`:'<div class="discord-info">Discord ID未紐付け</div>'}<div class="discord-info">${isUnknownBadge(s)?"星数：未確認":hasNoBadge(s)?"星数：なし":'星数：★'+esc(s)}</div>${candidate?'<div class="kick-tag">キック候補</div>':""}</div><div class="stars">${[0,1,2,3,4,5].map(n=>`<button class="star ${n===0?"none ":""}${(n===0?hasNoBadge(s):Number(s)===n)?"active":""}" data-star="${n}" data-id="${esc(m.id)}" aria-pressed="${n===0?hasNoBadge(s):Number(s)===n}" aria-label="${esc(m.name)}さんを${n===0?"バッジなし": "星"+n}に設定">${n===0?"なし":"★"+n}</button>`).join("")}</div><div class="member-actions">${m.discordId?'':`<select data-status data-id="${esc(m.id)}">${Object.entries(labels).map(([v,l])=>`<option value="${v}" ${v===st?"selected":""}>${l}</option>`).join("")}</select><button class="delete" data-delete="${esc(m.id)}" data-name="${esc(m.name)}" aria-label="削除">♲</button>`}<button class="secondary" data-rename="${esc(m.id)}">名前編集</button>${m.discordId?`<button class="secondary" data-unlink="${esc(m.id)}">紐付け解除</button>`:""}</div></div>`;
+    return `<div class="member-row${candidate?" kick-row":""}"><div class="identity"><div class="member-name">${esc(m.name)}</div><span class="status-chip status-${st}">${labels[st]}${m.discordId?" · 自動取得":" · 手動"}</span>${m.discordId?`<div class="discord-info">${esc(m.discordDisplayName)}（@${esc(m.discordName)}）</div>`:'<div class="discord-info">Discord ID未紐付け</div>'}<div class="badge-state ${candidate?"danger-text":isUnknownBadge(s)?"unknown-text":""}">${isUnknownBadge(s)?"未確認":hasNoBadge(s)?"なし":'★'+esc(s)}${candidate?" · キック候補":""}</div></div><div class="stars">${[0,1,2,3,4,5].map(n=>`<button class="star ${n===0?"none ":""}${(n===0?hasNoBadge(s):Number(s)===n)?"active":""}" data-star="${n}" data-id="${esc(m.id)}" aria-pressed="${n===0?hasNoBadge(s):Number(s)===n}" aria-label="${esc(m.name)}さんを${n===0?"バッジなし": "星"+n}に設定">${n===0?"なし":"★"+n}</button>`).join("")}</div><details class="row-details"><summary>詳細</summary><div class="member-actions">${m.discordId?`<small class="discord-info">Discord ID：${esc(m.discordId)}</small>`:""}${m.discordId?'':`<select data-status data-id="${esc(m.id)}">${Object.entries(labels).map(([v,l])=>`<option value="${v}" ${v===st?"selected":""}>${l}</option>`).join("")}</select><button class="delete" data-delete="${esc(m.id)}" data-name="${esc(m.name)}" aria-label="削除">♲</button>`}<button class="secondary" data-rename="${esc(m.id)}">名前編集</button>${m.discordId?`<button class="secondary" data-unlink="${esc(m.id)}">紐付け解除</button>`:""}</div></details></div>`;
   }).join(""):`<div class="empty">${members.length?"該当する名前がありません":"登録メンバーはいません"}</div>`;
   $("inviteList").innerHTML=qualified.length?qualified.map(m=>`<div class="invite-person"><div><strong>${esc(m.name)}</strong><small>${esc(labels[m.discordStatus]||"未招待")}</small></div><b>★ ${esc(badges[m.id])}</b></div>`).join(""):'<div class="invite-empty">星2以上の方はまだいません</div>';
   refreshButtons();
@@ -106,7 +141,7 @@ function renderReview(){
     row.append(label,select);list.append(row);
   }}
   if(!d.known.length&&!d.unmatched.length)list.append(node("p","変更対象はありません。"));
-  $("review").hidden=false;updateChoices();refreshButtons();
+  $("review").hidden=false;$("syncNavLabel").textContent="差分の確認待ち";updateChoices();refreshButtons();
 }
 function updateChoices(){
   const selected=new Set(Object.values(stage.decisions).filter(v=>v&&v!=="new"));
@@ -171,7 +206,7 @@ $("apply").onclick=()=>run(async()=>{
 });
 $("prevMonth").onclick=()=>{month=shift(month,-1);subscribeMonth();};$("nextMonth").onclick=()=>{month=shift(month,1);subscribeMonth();};$("currentMonth").onclick=()=>{month=localMonth();subscribeMonth();};
 $("searchInput").oninput=render;$("filter").onchange=render;
-function jumpFilter(value){$("searchInput").value="";$("filter").value=value;render();$("memberList").scrollIntoView({block:"start",behavior:"smooth"});}
+function jumpFilter(value){switchView("input");$("searchInput").value="";$("filter").value=value;render();$("memberList").scrollIntoView({block:"start",behavior:"smooth"});}
 $("jumpKick").onclick=()=>jumpFilter("kick");
 $("jumpMissing").onclick=()=>jumpFilter("unchecked");
 $("showArchived").onclick=()=>jumpFilter("archived");
